@@ -1,6 +1,6 @@
 {
   "name": "@k03mad/pi-config-backup",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Back up Pi configuration to ZIP files on session start or with /backup, with custom exclusions and automatic rotation",
   "keywords": [
     "backup",
@@ -58,6 +58,6 @@
     "extensions": [
       "./index.ts"
     ],
-    "image": "https://raw.githubusercontent.com/k03mad/pi-config-backup/master/screenshot.png"
+    "image": "https://raw.githubusercontent.com/k03mad/pi-config-backup/master/screenshot.svg"
   }
 }

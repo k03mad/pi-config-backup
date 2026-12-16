@@ -11,7 +11,7 @@
 
 Back up your [Pi](https://pi.dev) configuration to a ZIP file at session start or on demand with `/backup`.
 
-![Pi confirms the ZIP backup and unzip lists the saved settings, prompt and skill](./screenshot.png)
+![Pi confirms the ZIP backup and unzip lists the saved settings, prompt and skill](./screenshot.svg)
 
 ## Install
 
