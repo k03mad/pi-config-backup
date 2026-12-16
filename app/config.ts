@@ -46,12 +46,7 @@ export const readSettings = async (): Promise<Settings | undefined> => {
     throw err;
   }
 
-  const section = record(JSON.parse(raw))['config-backup'];
-
-  if (section === undefined) {
-    return undefined;
-  }
-
+  const {'config-backup': section = {}} = record(JSON.parse(raw));
   const {directory, excludePaths = [], keepCount = 30, intervalHours = 6} = record(section);
 
   if (directory === undefined) {
