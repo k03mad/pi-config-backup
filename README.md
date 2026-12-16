@@ -5,7 +5,7 @@
   │ <a href="https://github.com/k03mad/pi-session-name">name</a> · <a href="https://github.com/k03mad/pi-session-temp">temp</a>
   │ <a href="https://github.com/k03mad/pi-openai-fast">fast</a>
   │ <strong><code>backup</code></strong>
-  │ <a href="https://github.com/k03mad/pi-prompt-code-audit">audit</a>
+  │ <a href="https://github.com/k03mad/pi-prompt-code-audit">audit</a> · <a href="https://github.com/k03mad/pi-prompt-codex-image">image</a>
 </p>
 
 # Pi Config Backup
