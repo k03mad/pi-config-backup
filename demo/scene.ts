@@ -16,8 +16,6 @@ const setup = async ({agent}: {agent: string}): Promise<void> => {
 
 export default [
   {
-    cols: 69,
-    rows: 24,
     marker: 'SKILL.md',
     project: 'project',
     steps: [
