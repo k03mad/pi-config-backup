@@ -1,6 +1,6 @@
 {
   "name": "@k03mad/pi-config-backup",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Back up Pi configuration to ZIP files on session start or with /backup, with custom exclusions and automatic rotation",
   "keywords": [
     "backup",
@@ -46,7 +46,7 @@
     "husky": "9.1.7",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*"
