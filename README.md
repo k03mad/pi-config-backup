@@ -32,7 +32,7 @@ Set a destination in `~/.pi/agent/ext-config.json` to enable backups. Only `dire
 }
 ```
 
-- `directory` accepts an absolute path or a path starting with `~/`. Pi creates it on the first backup. Without a destination, startup is silent and `/backup` shows a setup hint.
+- `directory` accepts an absolute path or a path starting with `~/`. Pi creates it on the first backup.
 - `excludePaths` adds glob patterns to the built-in exclusions. For example, `["*.log", ".pi/agent/custom/*"]` skips log files anywhere and the contents of the `custom` directory. Patterns match archive paths with `/` separators, including hidden files.
 - `keepCount` limits the number of archives in the destination. Set it to `0` to keep them all. Old backups are removed only after a new archive is saved.
 - `intervalHours` sets the minimum time between automatic backups. Pi checks at session start, not on a background timer. Set it to `0` for manual backups only.
