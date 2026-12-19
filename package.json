@@ -1,6 +1,6 @@
 {
   "name": "@k03mad/pi-config-backup",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Back up Pi configuration to ZIP files on session start or with /backup, with custom exclusions and automatic rotation",
   "keywords": [
     "backup",
