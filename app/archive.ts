@@ -9,6 +9,8 @@ import {getAgentDir} from '@earendil-works/pi-coding-agent';
 import picomatch from 'picomatch';
 import {ZipFile} from 'yazl';
 
+import type {Settings} from './config.ts';
+
 const EXCLUDE_PATHS = [
   '*.pyc',
   '.DS_Store',
@@ -30,10 +32,14 @@ const pattern = (value: string): string => {
   return name.includes('/') ? name : `**/${name}`;
 };
 
-export const writeArchive = async (target: string, extra: string[]): Promise<void> => {
+export const writeArchive = async (
+  target: string,
+  {includePaths, excludePaths}: Settings,
+): Promise<string[]> => {
   const home = path.join(homedir(), '.pi');
   const agent = path.resolve(getAgentDir());
   const standard = path.relative(path.join(home, 'agent'), agent) === '';
+  const root = standard ? '.pi' : '.pi/agent';
   // A custom agent directory can have unrelated siblings. Never archive its parent.
   const source = await realpath(standard ? home : agent);
   const destination = await realpath(path.dirname(target));
@@ -43,7 +49,7 @@ export const writeArchive = async (target: string, extra: string[]): Promise<voi
   }
 
   const excluded = picomatch(
-    [...EXCLUDE_PATHS, ...extra].map(entry => pattern(entry)),
+    [...EXCLUDE_PATHS, ...excludePaths].map(entry => pattern(entry)),
     {
       dot: true,
       nonegate: true,
@@ -53,17 +59,55 @@ export const writeArchive = async (target: string, extra: string[]): Promise<voi
     },
   );
 
+  // visit parents first and drop explicit paths as the recursive walk reaches them
+  const pending = new Set(includePaths.toSorted());
+  const missing: string[] = [];
   let files = 0;
   const zip = new ZipFile();
   const output = zip.outputStream as Readable;
   zip.on('error', (err: Error) => output.destroy(err));
 
-  const visit = async (file: string, name: string): Promise<void> => {
+  const visit = async (file: string, name: string, remaining?: string[]): Promise<void> => {
+    pending.delete(name);
+
     if (output.destroyed || excluded(name) || path.relative(file, destination) === '') {
       return;
     }
 
-    const info = await lstat(file);
+    // reserve the Pi archive root and never copy a custom agent directory under a second name
+    if (name === root && file !== source) {
+      return;
+    }
+
+    if (name !== root && path.relative(file, source) === '') {
+      return;
+    }
+
+    let info;
+
+    try {
+      info = await lstat(file);
+    } catch (err) {
+      if (remaining && err instanceof Error && 'code' in err && err.code === 'ENOENT') {
+        missing.push([name, ...remaining].join('/'));
+        return;
+      }
+
+      throw err;
+    }
+
+    // check every parent without following links or listing unrelated siblings
+    const next = remaining?.shift();
+
+    if (next) {
+      if (!info.isDirectory()) {
+        throw new Error(`Expected a directory, not a file or symbolic link: ~/${name}`);
+      }
+
+      await visit(path.join(file, next), `${name}/${next}`, remaining);
+      return;
+    }
+
     const {mtime, mode} = info;
 
     if (info.isDirectory()) {
@@ -96,7 +140,19 @@ export const writeArchive = async (target: string, extra: string[]): Promise<voi
   };
 
   const collect = async (): Promise<void> => {
-    await visit(source, standard ? '.pi' : '.pi/agent');
+    await visit(source, root);
+
+    if (pending.size > 0) {
+      const base = await realpath(homedir());
+
+      for (const name of pending) {
+        const [first, ...remaining] = name.split('/');
+
+        if (first) {
+          await visit(path.join(base, first), first, remaining);
+        }
+      }
+    }
 
     if (!files) {
       throw new Error('No files to back up. Check excludePaths.');
@@ -110,6 +166,7 @@ export const writeArchive = async (target: string, extra: string[]): Promise<voi
 
   try {
     await Promise.all([walk, write]);
+    return missing;
   } catch (err) {
     output.destroy();
     await Promise.allSettled([walk, write]);

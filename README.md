@@ -25,6 +25,7 @@ Set a destination in `~/.pi/agent/ext-config.json` to enable backups. Only `dire
 {
   "config-backup": {
     "directory": "~/Backups/pi",
+    "includePaths": [],
     "excludePaths": [],
     "keepCount": 30,
     "intervalHours": 6
@@ -33,6 +34,7 @@ Set a destination in `~/.pi/agent/ext-config.json` to enable backups. Only `dire
 ```
 
 - `directory` accepts an absolute path or a path starting with `~/`. Pi creates it on the first backup.
+- `includePaths` adds files or directories inside your home directory, for example `["~/.agents/skills", "~/.toolrc"]`. Use absolute or `~/` paths, not globs. Pi warns about missing paths and saves the rest.
 - `excludePaths` adds glob patterns to the built-in exclusions. For example, `["*.log", ".pi/agent/custom/*"]` skips log files anywhere and the contents of the `custom` directory. Patterns match archive paths with `/` separators, including hidden files.
 - `keepCount` limits the number of archives in the destination. Set it to `0` to keep them all. Old backups are removed only after a new archive is saved.
 - `intervalHours` sets the minimum time between automatic backups. Pi checks at session start, not on a background timer. Set it to `0` for manual backups only.
@@ -41,7 +43,7 @@ Set a destination in `~/.pi/agent/ext-config.json` to enable backups. Only `dire
 
 Run `/backup` to create an archive immediately, even if the latest backup is recent. Pi reads the settings again on every backup attempt and shows the path when it succeeds.
 
-Archives such as `pi-backup-20260101T120000.zip` preserve the `.pi/` directory layout. If you use a custom Pi agent directory, only that directory is backed up, under `.pi/agent/`. Symbolic links are stored as links, not followed.
+Archives preserve paths relative to your home directory. To restore, extract the ZIP into `~/`. If you use a custom Pi agent directory, restore it from `.pi/agent/` in the archive. Symbolic links are stored as links, not followed. Paths with a symlink in a parent component are rejected.
 
 The following exclusions always apply:
 

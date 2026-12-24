@@ -28,16 +28,21 @@ const run = async (ctx: ExtensionContext, force: boolean): Promise<void> => {
   }
 
   try {
-    const archive = await backup(settings, force);
+    const result = await backup(settings, force);
 
-    if (archive && ctx.hasUI) {
+    if (result && ctx.hasUI) {
+      const {archive, missing} = result;
       const home = homedir();
 
       const display = archive.startsWith(`${home}${path.sep}`)
         ? `~${archive.slice(home.length)}`
         : archive;
 
-      ctx.ui.notify(`Backup created: ${display}`, 'info');
+      if (missing.length > 0) {
+        ctx.ui.notify(`Backup created: ${display}. Missing: ~/${missing.join(', ~/')}`, 'warning');
+      } else {
+        ctx.ui.notify(`Backup created: ${display}`, 'info');
+      }
     }
   } catch (err) {
     if (ctx.hasUI) {

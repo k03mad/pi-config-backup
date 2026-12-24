@@ -43,8 +43,16 @@ const listArchives = async (directory: string): Promise<Archive[]> => {
   return archives.toSorted((a, b) => b.time - a.time);
 };
 
-export const backup = async (settings: Settings, force: boolean): Promise<string | undefined> => {
-  const {directory, intervalHours, keepCount, excludePaths} = settings;
+interface BackupResult {
+  archive: string;
+  missing: string[];
+}
+
+export const backup = async (
+  settings: Settings,
+  force: boolean,
+): Promise<BackupResult | undefined> => {
+  const {directory, intervalHours, keepCount} = settings;
 
   if (!force && intervalHours === 0) {
     return undefined;
@@ -85,8 +93,10 @@ export const backup = async (settings: Settings, force: boolean): Promise<string
       throw new Error('Backup already exists. Try again.');
     }
 
+    let missing;
+
     try {
-      await writeArchive(temp, excludePaths);
+      missing = await writeArchive(temp, settings);
 
       if (lockError) {
         throw lockError;
@@ -103,7 +113,7 @@ export const backup = async (settings: Settings, force: boolean): Promise<string
       }
     }
 
-    return archive;
+    return {archive, missing};
   } finally {
     await release();
   }

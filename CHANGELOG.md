@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.0]
+
+### Added
+
+- Use `includePaths` to back up extra files and directories under your home directory, such as `~/.agents/skills`. Pi warns about missing paths and saves the rest.
+
 ## [0.1.7]
 
 ### Changed

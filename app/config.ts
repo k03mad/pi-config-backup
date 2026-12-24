@@ -6,6 +6,7 @@ import {getAgentDir} from '@earendil-works/pi-coding-agent';
 
 export interface Settings {
   directory: string;
+  includePaths: string[];
   excludePaths: string[];
   keepCount: number;
   intervalHours: number;
@@ -19,18 +20,35 @@ const record = (value: unknown): Record<string, unknown> => {
   return value as Record<string, unknown>;
 };
 
-const resolveDirectory = (directory: unknown): string => {
-  if (typeof directory === 'string' && !directory.includes('\u0000')) {
-    if (path.isAbsolute(directory)) {
-      return path.resolve(directory);
+const resolvePath = (value: unknown): string => {
+  if (typeof value === 'string' && !value.includes('\u0000')) {
+    if (path.isAbsolute(value)) {
+      return path.resolve(value);
     }
 
-    if (directory.startsWith('~/') || directory.startsWith(`~${path.sep}`)) {
-      return path.resolve(homedir(), `.${directory.slice(1)}`);
+    if (value.startsWith('~/') || value.startsWith(`~${path.sep}`)) {
+      return path.resolve(homedir(), `.${value.slice(1)}`);
     }
   }
 
   throw new TypeError('Expected an absolute path or a path starting with ~/');
+};
+
+const includeName = (value: unknown): string => {
+  const relative = path.relative(homedir(), resolvePath(value));
+  const name = relative.split(path.sep).join('/');
+
+  if (
+    !name ||
+    path.isAbsolute(relative) ||
+    name === '..' ||
+    name.startsWith('../') ||
+    name.includes('\\')
+  ) {
+    throw new TypeError('Expected a path inside the home directory');
+  }
+
+  return name;
 };
 
 export const readSettings = async (): Promise<Settings | undefined> => {
@@ -47,10 +65,21 @@ export const readSettings = async (): Promise<Settings | undefined> => {
   }
 
   const {'config-backup': section = {}} = record(JSON.parse(raw));
-  const {directory, excludePaths = [], keepCount = 30, intervalHours = 6} = record(section);
+
+  const {
+    directory,
+    includePaths = [],
+    excludePaths = [],
+    keepCount = 30,
+    intervalHours = 6,
+  } = record(section);
 
   if (directory === undefined) {
     return undefined;
+  }
+
+  if (!Array.isArray(includePaths)) {
+    throw new TypeError('Invalid includePaths');
   }
 
   if (
@@ -70,5 +99,11 @@ export const readSettings = async (): Promise<Settings | undefined> => {
     throw new TypeError('Invalid intervalHours');
   }
 
-  return {directory: resolveDirectory(directory), excludePaths, keepCount, intervalHours};
+  return {
+    directory: resolvePath(directory),
+    includePaths: includePaths.map(entry => includeName(entry)),
+    excludePaths,
+    keepCount,
+    intervalHours,
+  };
 };
