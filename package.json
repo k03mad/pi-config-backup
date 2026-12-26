@@ -18,8 +18,7 @@
     "url": "git+https://github.com/k03mad/pi-config-backup.git"
   },
   "files": [
-    "app/*.ts",
-    "index.ts",
+    "app",
     "CHANGELOG.md"
   ],
   "type": "module",
@@ -56,7 +55,7 @@
   },
   "pi": {
     "extensions": [
-      "./index.ts"
+      "./app/index.ts"
     ],
     "image": "https://raw.githubusercontent.com/k03mad/pi-config-backup/master/screenshot.svg"
   }

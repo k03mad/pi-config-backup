@@ -3,8 +3,8 @@ import path from 'node:path';
 
 import type {ExtensionAPI, ExtensionContext} from '@earendil-works/pi-coding-agent';
 
-import {backup} from './app/backup.ts';
-import {readSettings} from './app/config.ts';
+import {backup} from './lib/backup.ts';
+import {readSettings} from './lib/config.ts';
 
 const run = async (ctx: ExtensionContext, force: boolean): Promise<void> => {
   let settings;
