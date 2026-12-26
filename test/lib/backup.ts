@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mkdir, readdir, writeFile} from 'node:fs/promises';
+import {mkdir, readdir, readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {test} from 'node:test';
 
@@ -38,13 +38,24 @@ test('throttles scheduled archives, handles collisions and prunes only valid bac
 
   t.mock.timers.tick(21_600_001);
   settings.keepCount = 0;
-  assert.ok(await backup(settings, false));
+  const third = await backup(settings, false);
+  assert.ok(third);
+  const retained = await readdir(directory);
+
+  assert.deepEqual(retained.toSorted(), [...files, path.basename(third.archive)].toSorted());
+
   settings.intervalHours = 0;
   assert.equal(await backup(settings, false), undefined);
 });
 
 test('cleans up the temporary archive and lock when collection fails', async t => {
   const {settings} = await setup(t);
+  settings.keepCount = 1;
+  const previous = 'pi-backup-20240101T000000.zip';
+  await mkdir(settings.directory);
+  const file = path.join(settings.directory, previous);
+  await writeFile(file, 'previous backup');
   await assert.rejects(backup(settings, true), /No files/u);
-  assert.deepEqual(await readdir(settings.directory), []);
+  assert.deepEqual(await readdir(settings.directory), [previous]);
+  assert.equal(await readFile(file, 'utf8'), 'previous backup');
 });
